@@ -1,0 +1,17 @@
+
+.env
+.env.*
+!.env.example
+
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Keep datasets in GitHub
+# datasets/raw/**
+# datasets/processed/**
+
+# Keep trained ML models in GitHub
+# ml_engine/saved_models/**
