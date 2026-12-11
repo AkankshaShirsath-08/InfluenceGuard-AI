@@ -1,5 +1,4 @@
 
-
 // import { useState } from 'react'
 
 // import {
@@ -63,7 +62,6 @@
 //   const [message, setMessage] = useState('')
 //   const [saved, setSaved] = useState(false)
 
-//   // Shared account state
 //   const { selectAccount } = useResults()
 
 //   const run = async () => {
@@ -118,16 +116,20 @@
 //         ...Object.values(confidenceScores)
 //       )
 
+//       // Read Risk Assessment directly from backend response
+//       const riskAssessment = response.risk_assessment ?? null
+
 //       setRes({
 //         account,
 //         prediction,
 //         scores: confidenceScores,
 //         modelConfidence,
+//         riskAssessment,
 //         reportId: response.report_id ?? null,
 //         analysisId: response.analysis_id ?? null,
 //       })
 
-//       // Share the analyzed account with other detection modules
+//       // Share analyzed account with other detection modules
 //       selectAccount({
 //         ...account,
 //         username: account.username || user,
@@ -136,14 +138,13 @@
 //         reportId: response.report_id ?? null,
 //       })
 
-//       // Backend automatically saves account, analysis and report in MySQL.
+//       // Backend automatically saves account, analysis and report
 //       setSaved(true)
 
 //       setMessage(
 //         'Analysis completed. Account saved successfully and shared with other detection modules.'
 //       )
 
-//       // Notify Dashboard to refresh its backend data.
 //       window.dispatchEvent(new Event('reportsUpdated'))
 
 //     } catch (err) {
@@ -169,8 +170,24 @@
 
 //   const category = res?.prediction?.predicted_category
 
+//   const riskScore = Number(
+//     res?.riskAssessment?.overall_risk_score
+//   )
+
+//   const riskClassification =
+//     res?.riskAssessment?.risk_classification
+
+//   const riskReason = res?.riskAssessment?.reason
+
+//   const riskAvailable =
+//     res?.riskAssessment &&
+//     Number.isFinite(riskScore) &&
+//     riskClassification
+
 //   return (
 //     <div className="page-stack">
+
+//       {/* Username Search */}
 //       <section className="panel">
 //         <label className="fld">
 //           <span>Enter Username / Profile Link</span>
@@ -184,7 +201,9 @@
 //               placeholder="@its_tanvi_410"
 //               value={username}
 //               onChange={(e) => setUsername(e.target.value)}
-//               onKeyDown={(e) => e.key === 'Enter' && !loading && run()}
+//               onKeyDown={(e) =>
+//                 e.key === 'Enter' && !loading && run()
+//               }
 //             />
 //           </div>
 
@@ -209,16 +228,15 @@
 //           </div>
 //         )}
 
-//         <p className="muted-text">
-//           Enter a username available in the trained dataset.
-//           Account information and ML prediction will be fetched
-//           automatically from the backend.
-//         </p>
+       
 //       </section>
 
 //       {res && (
 //         <>
+
+//           {/* Account Information */}
 //           <section className="acc-grid">
+
 //             <div className="panel profile-card">
 //               <div className="avatar-lg">
 //                 {res.account.username?.[0]?.toUpperCase() || 'U'}
@@ -234,34 +252,44 @@
 //                 <li>
 //                   <span>Followers</span>
 //                   <b>
-//                     {formatCompact(Number(res.account.followers) || 0)}
+//                     {formatCompact(
+//                       Number(res.account.followers) || 0
+//                     )}
 //                   </b>
 //                 </li>
 
 //                 <li>
 //                   <span>Following</span>
 //                   <b>
-//                     {formatCompact(Number(res.account.following) || 0)}
+//                     {formatCompact(
+//                       Number(res.account.following) || 0
+//                     )}
 //                   </b>
 //                 </li>
 
 //                 <li>
 //                   <span>Posts</span>
 //                   <b>
-//                     {formatCompact(Number(res.account.posts) || 0)}
+//                     {formatCompact(
+//                       Number(res.account.posts) || 0
+//                     )}
 //                   </b>
 //                 </li>
 
 //                 <li>
 //                   <span>Mutual Friends</span>
 //                   <b>
-//                     {formatCompact(Number(res.account.mutual_friends) || 0)}
+//                     {formatCompact(
+//                       Number(res.account.mutual_friends) || 0
+//                     )}
 //                   </b>
 //                 </li>
 
 //                 <li>
 //                   <span>Bio</span>
-//                   <b>{res.account.bio || 'Not available'}</b>
+//                   <b>
+//                     {res.account.bio || 'Not available'}
+//                   </b>
 //                 </li>
 
 //                 <li>
@@ -273,6 +301,7 @@
 //               </ul>
 //             </div>
 
+//             {/* Analysis Status */}
 //             <div className="panel gauge-card">
 //               <div className="avatar-lg">
 //                 <Check size={30} />
@@ -288,12 +317,16 @@
 
 //                 <div>
 //                   <span>Model Confidence</span>
-//                   <strong>{res.modelConfidence.toFixed(2)}%</strong>
+//                   <strong>
+//                     {res.modelConfidence.toFixed(2)}%
+//                   </strong>
 //                 </div>
 
 //                 <div>
 //                   <span>Report Status</span>
-//                   <strong className="txt-low">Saved</strong>
+//                   <strong className="txt-low">
+//                     Saved
+//                   </strong>
 //                 </div>
 //               </div>
 
@@ -303,6 +336,7 @@
 //               </p>
 //             </div>
 
+//             {/* Model Prediction */}
 //             <div className="panel">
 //               <h3>Model Prediction</h3>
 
@@ -314,17 +348,23 @@
 
 //                 <div>
 //                   <span>Confidence</span>
-//                   <strong>{res.modelConfidence.toFixed(2)}%</strong>
+//                   <strong>
+//                     {res.modelConfidence.toFixed(2)}%
+//                   </strong>
 //                 </div>
 
 //                 <div>
 //                   <span>Analysis ID</span>
-//                   <strong>{res.analysisId ?? 'Saved'}</strong>
+//                   <strong>
+//                     {res.analysisId ?? 'Saved'}
+//                   </strong>
 //                 </div>
 
 //                 <div>
 //                   <span>Report ID</span>
-//                   <strong>{res.reportId ?? 'Saved'}</strong>
+//                   <strong>
+//                     {res.reportId ?? 'Saved'}
+//                   </strong>
 //                 </div>
 //               </div>
 
@@ -335,9 +375,62 @@
 //                 </div>
 //               )}
 //             </div>
+
 //           </section>
 
+//           {/* Risk Assessment - Backend Data */}
+//           <section className="panel">
+//             <div className="panel-heading">
+//               <div>
+//                 <h3>Risk Assessment</h3>
+//                 <p className="muted-text">
+//                   Risk assessment returned by the backend
+//                 </p>
+//               </div>
+//             </div>
+
+//             {riskAvailable ? (
+//               <>
+//                 <div className="mini-stats">
+
+//                   <div>
+//                     <span>Overall Risk Score</span>
+//                     <strong>
+//                       {riskScore.toFixed(2)}
+//                     </strong>
+//                   </div>
+
+//                   <div>
+//                     <span>Risk Classification</span>
+//                     <strong
+//                       className={
+//                         riskClassification === 'Low'
+//                           ? 'txt-low'
+//                           : ''
+//                       }
+//                     >
+//                       {riskClassification}
+//                     </strong>
+//                   </div>
+
+//                 </div>
+
+//                 {riskReason && (
+//                   <p className="muted-text">
+//                     {riskReason}
+//                   </p>
+//                 )}
+//               </>
+//             ) : (
+//               <p className="muted-text">
+//                 Risk assessment is not available in the backend response.
+//               </p>
+//             )}
+//           </section>
+
+//           {/* ML Results and Prediction Chart */}
 //           <section className="dash-grid">
+
 //             <div className="panel">
 //               <div className="panel-heading">
 //                 <div>
@@ -452,14 +545,14 @@
 //                 </ResponsiveContainer>
 //               </div>
 //             </div>
+
 //           </section>
+
 //         </>
 //       )}
 //     </div>
 //   )
 // }
-
-
 
 
 
@@ -482,6 +575,8 @@ import {
   Save,
   AlertTriangle,
   Check,
+  ShieldCheck,
+  ShieldAlert,
 } from 'lucide-react'
 
 import { analyzeAccountByUsername } from '../services/detectionService'
@@ -490,7 +585,7 @@ import { useResults } from '../context/ResultsContext'
 
 const COLORS = {
   Bot: '#ef4444',
-  Real: '#10b981',
+  Real: '#22c55e',
   Scam: '#f59e0b',
   Spam: '#8b5cf6',
 }
@@ -634,6 +729,12 @@ export default function AccountAnalysis() {
     : []
 
   const category = res?.prediction?.predicted_category
+  const isSafe = category === 'Real'
+
+  // Category with the highest confidence (highlighted in the results list)
+  const topName = res
+    ? Object.entries(res.scores).sort((a, b) => b[1] - a[1])[0]?.[0]
+    : null
 
   const riskScore = Number(
     res?.riskAssessment?.overall_risk_score
@@ -649,12 +750,19 @@ export default function AccountAnalysis() {
     Number.isFinite(riskScore) &&
     riskClassification
 
+  const riskClass = String(riskClassification || '').toLowerCase()
+  const riskTextClass = riskClass.includes('high')
+    ? 'txt-high'
+    : riskClass.includes('medium')
+      ? 'txt-medium'
+      : 'txt-low'
+
   return (
     <div className="page-stack">
 
       {/* Username Search */}
       <section className="panel">
-        <label className="fld">
+        <label className="fld search-label">
           <span>Enter Username / Profile Link</span>
         </label>
 
@@ -692,12 +800,6 @@ export default function AccountAnalysis() {
             {error}
           </div>
         )}
-
-        <p className="muted-text">
-          Enter a username available in the trained dataset.
-          Account information and ML prediction will be fetched
-          automatically from the backend.
-        </p>
       </section>
 
       {res && (
@@ -772,16 +874,16 @@ export default function AccountAnalysis() {
 
             {/* Analysis Status */}
             <div className="panel gauge-card">
-              <div className="avatar-lg">
-                <Check size={30} />
+              <div className={`avatar-lg ${isSafe ? 'safe' : 'danger'}`}>
+                {isSafe ? <ShieldCheck size={32} /> : <ShieldAlert size={32} />}
               </div>
 
               <h3>Analysis Completed</h3>
 
-              <div className="mini-stats">
+              <div className="mini-stats three">
                 <div>
                   <span>Predicted Category</span>
-                  <strong>{category}</strong>
+                  <strong style={{ color: COLORS[category] }}>{category}</strong>
                 </div>
 
                 <div>
@@ -797,7 +899,7 @@ export default function AccountAnalysis() {
                     Saved
                   </strong>
                 </div>
-              </div>
+              </div> 
 
               <p className="muted-text">
                 Classification confidence is not an independent
@@ -837,10 +939,15 @@ export default function AccountAnalysis() {
                 </div>
               </div>
 
-              {category !== 'Real' && (
+              {!isSafe ? (
                 <div className="alert-line">
                   <AlertTriangle size={14} />
                   The model classified this account as {category}.
+                </div>
+              ) : (
+                <div className="ok-banner">
+                  <Check size={14} />
+                  The model classified this account as Real.
                 </div>
               )}
             </div>
@@ -860,24 +967,18 @@ export default function AccountAnalysis() {
 
             {riskAvailable ? (
               <>
-                <div className="mini-stats">
+                <div className="mini-stats two">
 
                   <div>
                     <span>Overall Risk Score</span>
-                    <strong>
+                    <strong className={riskTextClass}>
                       {riskScore.toFixed(2)}
                     </strong>
                   </div>
 
                   <div>
                     <span>Risk Classification</span>
-                    <strong
-                      className={
-                        riskClassification === 'Low'
-                          ? 'txt-low'
-                          : ''
-                      }
-                    >
+                    <strong className={riskTextClass}>
                       {riskClassification}
                     </strong>
                   </div>
@@ -908,18 +1009,34 @@ export default function AccountAnalysis() {
               </div>
 
               <ul className="result-list">
-                {Object.entries(res.scores).map(([name, score]) => (
-                  <li key={name}>
-                    <span>
-                      <Check size={14} />
-                      {name}
-                    </span>
+                {Object.entries(res.scores).map(([name, score]) => {
+                  const isTop = name === topName
+                  const isZero = score <= 0
 
-                    <span className="risk-badge">
-                      {score.toFixed(2)}%
-                    </span>
-                  </li>
-                ))}
+                  return (
+                    <li key={name} className={isTop ? 'is-top' : isZero ? 'is-zero' : ''}>
+                      <span style={isTop ? { color: COLORS[name], fontWeight: 700 } : undefined}>
+                        {isTop ? (
+                          name === 'Real' ? <Check size={14} style={{ color: COLORS[name] }} /> : <AlertTriangle size={14} style={{ color: COLORS[name] }} />
+                        ) : (
+                          <i className="dot" />
+                        )}
+                        {name}
+                      </span>
+
+                      <span
+                        className="risk-badge score-badge"
+                        style={
+                          isTop
+                            ? { background: `${COLORS[name]}22`, color: COLORS[name] }
+                            : undefined
+                        }
+                      >
+                        {score.toFixed(2)}%
+                      </span>
+                    </li>
+                  )
+                })}
               </ul>
 
               <p className="muted-text">
@@ -972,7 +1089,7 @@ export default function AccountAnalysis() {
                   >
                     <XAxis
                       dataKey="name"
-                      stroke="#8d98c4"
+                      stroke="#8a87b0"
                       tickLine={false}
                       axisLine={false}
                       fontSize={11}
@@ -980,7 +1097,7 @@ export default function AccountAnalysis() {
 
                     <YAxis
                       domain={[0, 100]}
-                      stroke="#8d98c4"
+                      stroke="#8a87b0"
                       tickLine={false}
                       axisLine={false}
                       fontSize={11}
@@ -992,16 +1109,16 @@ export default function AccountAnalysis() {
                         'Confidence',
                       ]}
                       contentStyle={{
-                        background: '#0d1638',
-                        border: '1px solid #223067',
-                        borderRadius: 8,
+                        background: '#fff',
+                        border: '1px solid #ddd6f7',
+                        borderRadius: 10,
                       }}
                     />
 
                     <Bar
                       dataKey="value"
                       name="Confidence"
-                      radius={[5, 5, 0, 0]}
+                      radius={[6, 6, 0, 0]}
                     >
                       {bars.map((bar) => (
                         <Cell
@@ -1022,4 +1139,3 @@ export default function AccountAnalysis() {
     </div>
   )
 }
-

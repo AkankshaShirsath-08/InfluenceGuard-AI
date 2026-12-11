@@ -1,8 +1,8 @@
-
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
-from sqlalchemy import or_
+from sqlalchemy import or_, func
+from pydantic import BaseModel, Field
 import jwt
 
 from app.database.connection import get_db
@@ -145,3 +145,33 @@ def update_profile(
     db.refresh(current_user)
 
     return current_user
+
+
+# ---------------- RESET PASSWORD ----------------
+class ResetPasswordRequest(BaseModel):
+    email: str
+    new_password: str = Field(min_length=8)
+    confirm_password: str
+
+
+@router.post("/reset-password")
+def reset_password(data: ResetPasswordRequest, db: Session = Depends(get_db)):
+
+    email = data.email.strip().lower()
+
+    if data.new_password != data.confirm_password:
+        raise HTTPException(status_code=400, detail="Passwords do not match")
+
+    user = db.query(User).filter(func.lower(User.email) == email).first()
+
+    if not user:
+        raise HTTPException(status_code=404, detail="No account found with this email")
+
+    if not user.is_active:
+        raise HTTPException(status_code=403, detail="Account is inactive")
+
+    user.hashed_password = hash_password(data.new_password)
+
+    db.commit()
+
+    return {"success": True, "message": "Password updated successfully"}
